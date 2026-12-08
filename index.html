@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muñecas de Valentina</title>
+<meta name="claude:search" content="Regalo de cumpleaños: una app en español con patrones de amigurumi de muñecas de crochet. Se elige una muñeca, se ve en 3D construida desde su patrón, se sigue el patrón vuelta por vuelta y se puede editar con historial de versiones. Rojo y blanco, como una tarjeta de cumpleaños con un libro de patrones.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno y festivo, pero claro como un buen libro de patrones
+   IDEA: una tarjeta de cumpleaños que se abre en un libro de patrones vivo
+   PICTURE: la muñeca en 3D hecha con sus propias vueltas; en la portada, la foto real en un marco
+   COLOUR and TYPE: rojo intenso y blanco, tinta vino · Fredoka para títulos, Nunito para leer
+   LAYOUT: portada en banda roja con el estante de muñecas; dentro, visor arriba y patrón abajo (lado a lado en pantallas anchas) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#160a0c);--ink:light-dark(#2b0c12,#fbeef0);--soft:light-dark(#7d4a53,#d9aab2);--line:light-dark(#f2d4d9,#43212a);--card:light-dark(#ffffff,#21100f);--tint:light-dark(#fdecef,#341419);--red:light-dark(#c8102e,#ff4d61);--red2:light-dark(#9c0c24,#ff7584);--onred:#ffffff;--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.portada{background:light-dark(#c8102e,#9c0c24);color:var(--onred);position:relative;overflow:hidden;padding:clamp(36px,7vw,80px) max(5vw,18px) clamp(90px,12vw,130px)}
+.portada .feliz{font-family:Fredoka,sans-serif;font-weight:500;font-size:18px;opacity:.92;margin:0 0 6px}
+.portada h1{font-size:clamp(40px,9vw,64px);color:#fff;position:relative;z-index:1}
+.portada p{max-width:34em;margin:14px 0 0;font-size:17px;position:relative;z-index:1;color:#fff}
+.confeti{position:absolute;inset:0;pointer-events:none}
+.confeti i{position:absolute;top:-24px;width:10px;height:16px;border-radius:3px;background:#fff;opacity:.85;animation:cae 3.8s cubic-bezier(.3,.6,.5,1) forwards}
+.confeti i:nth-child(3n){background:#ffd2d8;width:8px;height:8px;border-radius:50%}
+.confeti i:nth-child(4n){background:#7a0a1c}
+@keyframes cae{to{transform:translateY(var(--y,420px)) rotate(var(--r,320deg));opacity:0}}
+.estante{max-width:1240px;margin:-70px auto 0;padding:0 max(5vw,18px) 40px;position:relative;z-index:2}
+.estante h2{font-size:15px;font-family:Nunito,sans-serif;font-weight:800;color:var(--onred);margin:0 0 12px;letter-spacing:.01em}
+.munecas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+@media(min-width:820px){.munecas{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.mcard{display:flex;flex-direction:column;height:100%;width:100%;text-align:left;border:0;padding:0;border-radius:22px;background:var(--card);box-shadow:0 10px 30px -14px #7a0a1c66,0 0 0 1.5px var(--line);overflow:hidden;transition:transform .2s}
+.mcard:hover{transform:translateY(-3px)}
+.mcard .foto{flex:none;width:100%;aspect-ratio:3/4;background:var(--tint);position:relative;overflow:hidden}
+.mcard .foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mcard .txt{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px 14px}
+.mcard b{display:block;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;line-height:1.15}
+.mcard span{font-size:14px;color:var(--soft)}
+.mcard .txt>span:not(.abrir){margin-bottom:10px}
+.mcard .abrir{display:inline-block;margin-top:auto;background:var(--red);color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px}
+.sinfoto{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:14px;text-align:center;background:var(--tint)}
+.sinfoto span{font-size:14px;color:var(--soft);line-height:1.35}
+.ovillos{display:flex;gap:0}
+.ovillos i{width:34px;height:34px;border-radius:50%;margin-left:-8px;box-shadow:0 0 0 3px var(--tint),inset -5px -6px 0 #0002;background-image:repeating-linear-gradient(115deg,#fff2 0 2px,transparent 2px 6px)}
+.mcard.pronto{box-shadow:none;border:2px dashed var(--line);background:transparent;cursor:default}
+.mcard.pronto:hover{transform:none}
+.mcard.pronto .foto{background:transparent;display:grid;place-items:center}
+.mcard.pronto svg{width:46%;height:auto;color:var(--line)}
+.firma{max-width:1240px;margin:0 auto;padding:6px max(5vw,18px) 40px;color:var(--soft);font-size:14px}
+</style>
+<main id="inicio">
+  <header class="portada">
+    <div class="confeti" id="confeti" aria-hidden="true"></div>
+    <p class="feliz">Feliz cumpleaños</p>
+    <h1>¡Hola, Valentina!</h1>
+    <p>A diferencia de la muñeca que está leyendo esto, a estas se les puede predecir el patrón (casi).</p>
+  </header>
+  <section class="estante" aria-labelledby="tEstante">
+    <h2 id="tEstante">Tus muñecas</h2>
+    <div class="munecas" id="munecas"></div>
+  </section>
+  <p class="firma">Hecho con cariño para tu cumpleaños.</p>
+</main>
+
+<style>
+#muneca{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px) 48px}
+.barra{display:flex;align-items:center;gap:10px;padding:14px 0 10px;position:sticky;top:0;background:var(--bg);z-index:5}
+.volver{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:800}
+.volver svg{width:18px;height:18px}
+.barra h1{font-size:clamp(20px,5vw,30px);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;background:var(--tint);color:var(--red2);white-space:nowrap}
+.lado{display:grid;gap:18px}
+@media(min-width:920px){.lado{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}.visor{position:sticky;top:76px;align-self:start}}
+</style>
+<main id="muneca" hidden>
+  <div class="barra">
+    <button class="volver" id="volver" aria-label="Volver a las muñecas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Muñecas</button>
+    <h1 id="mNombre">Muñeca</h1>
+    <span class="chip" id="mVersion"></span>
+  </div>
+  <div class="lado">
+
+<style>
+.vistas{display:flex;background:var(--tint);border-radius:999px;padding:4px;gap:4px;margin-bottom:10px}
+.vistas button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;font-weight:800;font-size:14px;color:var(--soft)}
+.vistas button[aria-pressed=true]{background:var(--card);color:var(--red);box-shadow:0 1px 4px #0002}
+.fig{position:relative;height:min(58vh,580px);min-height:340px;border-radius:24px;background:radial-gradient(120% 80% at 50% 0%,var(--tint),var(--card) 70%);border:1.5px solid var(--line);overflow:hidden;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none;transition:opacity .15s}
+.mezcla{display:flex;align-items:center;gap:12px;margin:12px 2px 0;font-size:14px;font-weight:800;color:var(--soft)}
+.mezcla input{flex:1;accent-color:var(--red);height:28px;margin:0}
+.cargando{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:800}
+.ropa{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:800}
+.toggle i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.toggle[aria-pressed=true]{border-color:var(--red)}
+.toggle[aria-pressed=true] i{background:var(--red);border-color:var(--red)}
+.toggle[aria-pressed=true] i::after{content:"";width:6px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.pista{font-size:14px;color:var(--soft);margin:8px 2px 0}
+.zoom{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;gap:6px}
+.zoom button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;height:44px;padding:0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--red);font:inherit;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
+.zoom button svg{width:20px;height:20px}
+.zoom .toda{padding:0 14px}
+.paso-orden{background:var(--tint);border-radius:14px;padding:10px 12px;margin:10px 0 8px;line-height:1.4}
+.paso-orden b{color:var(--red2)}
+.num{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--tint);color:var(--red2);font-size:12px;font-weight:800;margin-right:6px}
+[aria-pressed=true] .num{background:rgb(255 255 255 / .9);color:var(--red)}
+.ordenlist{padding-left:22px;margin:6px 0 0}.ordenlist li{margin:0 0 8px;line-height:1.4}
+.enlace{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--red);cursor:pointer;text-decoration:underline}
+.aviso{margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--tint);color:var(--red2);font-weight:700;font-size:14px}
+</style>
+    <section class="visor" aria-label="Muñeca en 3D">
+      <div class="vistas" id="vistas" role="group" aria-label="Qué ver"></div>
+      <div class="fig" id="fig"><div class="cargando" id="cargando">Tejiendo la muñeca…</div><img id="foto" alt="" hidden>
+        <div class="zoom" id="zoom" role="group" aria-label="Acercar o alejar">
+          <button data-zoom="mas" aria-label="Acercar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button data-zoom="menos" aria-label="Alejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+          <button data-zoom="toda" class="toda" aria-label="Ver la muñeca completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Ver toda</button>
+        </div>
+      </div>
+      <div class="mezcla" id="mezcla" hidden><span>3D</span><input type="range" id="mezclaR" min="0" max="100" value="100" aria-label="Mezcla entre el 3D y la foto"><span>Foto</span></div>
+      <div class="ropa" id="ropa"></div>
+      <p class="pista" id="pista">Arrastra para girarla y pellizca para acercarte. Toca una parte para ver su patrón.</p>
+      <p class="aviso" id="aviso" hidden></p>
+    </section>
+
+<style>
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);position:sticky;top:70px;background:var(--bg);z-index:4;overflow-x:auto}
+@media(min-width:920px){.tabs{position:static}}
+.tabs button{flex:1;min-height:48px;border:0;background:transparent;font-weight:800;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;padding:0 10px}
+.tabs button[aria-selected=true]{color:var(--red);border-bottom-color:var(--red)}
+.piezas{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scroll-snap-type:x proximity}
+.piezas button{flex:none;min-height:42px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:14px;scroll-snap-align:start;display:inline-flex;align-items:center;gap:6px}
+.piezas button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.piezas small{font-weight:600;opacity:.8}
+.tarjeta{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:18px;margin-top:8px}
+.tarjeta h2{font-size:26px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:8px 0 6px;font-size:14px}
+.sw{display:inline-flex;align-items:center;gap:6px}.sw i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003;display:inline-block}
+.conf{border-radius:999px;padding:1px 9px;font-weight:800;font-size:13px}
+.conf.media{background:light-dark(#fff3d6,#3d3010);color:light-dark(#7a5300,#ffd27a)}
+.conf.baja{background:var(--tint);color:var(--red2)}
+.conf.nueva{background:light-dark(#e7f0ff,#13223d);color:light-dark(#1d4f9c,#8db8ff)}
+.conf.alta{background:light-dark(#e3f5ea,#123222);color:var(--ok)}
+.nota{color:var(--soft);margin:4px 0 12px}
+</style>
+    <section aria-label="Patrón">
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="patron" aria-selected="true">Patrón</button>
+        <button role="tab" data-tab="tejer" aria-selected="false">Tejer</button>
+        <button role="tab" data-tab="cambios" aria-selected="false">Cambios</button>
+        <button role="tab" data-tab="guia" aria-selected="false">Guía</button>
+      </div>
+
+<style>
+ol.vueltas{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+ol.vueltas>li{border-bottom:1px solid var(--line)}
+.fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto 44px;gap:10px;align-items:baseline;padding:10px 4px;border-radius:10px;cursor:pointer}
+.fila:hover{background:var(--tint)}
+li.sel .fila{background:light-dark(#fff0c2,#4a3a12)}
+.vn{font-weight:800;white-space:nowrap;color:var(--red)}
+.cuenta{font-weight:800;white-space:nowrap}
+.lapiz{align-self:center;width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:var(--soft);display:grid;place-items:center}
+.lapiz:hover{background:var(--card);color:var(--red)}
+.lapiz svg{width:18px;height:18px}
+.agregar{margin-top:12px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px dashed var(--red);background:transparent;color:var(--red);font-weight:800}
+.editor{padding:6px 4px 16px;display:grid;gap:12px}
+.editor label{display:grid;gap:4px;font-weight:800;font-size:14px}
+.editor textarea,.editor input,.editor select{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.editor textarea{min-height:86px;resize:vertical}
+.dos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.err{color:var(--red);font-size:13px;font-weight:700;min-height:0}
+.acciones{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);font-weight:800}
+.btn.rojo{background:var(--red);border-color:var(--red);color:#fff}
+.btn.peligro{color:var(--red);border-color:transparent;background:transparent;margin-left:auto}
+</style>
+      <div role="tabpanel" id="tab-patron">
+        <div class="piezas" id="piezasPatron"></div>
+        <div class="tarjeta" id="pieza"></div>
+      </div>
+
+<style>
+.prog{height:10px;border-radius:999px;background:var(--tint);overflow:hidden;margin:6px 0 4px}
+.prog i{display:block;height:100%;background:var(--red);border-radius:999px;transition:width .3s}
+.paso{margin-top:14px;border-radius:22px;background:var(--red);color:#fff;padding:20px}
+.paso .pn{font-family:Fredoka,sans-serif;font-size:44px;line-height:1;font-weight:600}
+.paso .pn small{font-size:17px;font-weight:500;opacity:.85;margin-left:6px}
+.paso p{font-size:20px;line-height:1.4;margin:12px 0}
+.paso .pc{display:inline-flex;gap:8px;align-items:center;background:#ffffff26;border-radius:999px;padding:4px 12px;font-weight:800}
+.paso .pc i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.pasos{display:flex;gap:10px;margin-top:12px}
+.pasos .btn{flex:1}
+.lista-pasos{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.lista-pasos button{width:100%;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:13px}
+.lista-pasos button.hecha{background:var(--tint);border-color:var(--tint);color:var(--red2)}
+.lista-pasos button.actual{border-color:var(--red);color:var(--red)}
+</style>
+      <div role="tabpanel" id="tab-tejer" hidden>
+        <div class="piezas" id="piezasTejer"></div>
+        <div id="tejer"></div>
+      </div>
+
+<style>
+.vers{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.vers li{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.vers li.act{border-color:var(--red);background:var(--tint)}
+.vers time{font-size:13px;color:var(--soft);white-space:nowrap}
+.vers .r{font-weight:700}
+.vers .btn{grid-row:span 2;align-self:center}
+</style>
+      <div role="tabpanel" id="tab-cambios" hidden>
+        <div class="tarjeta">
+          <h2>Tus cambios</h2>
+          <p class="nota">De dónde sale cada patrón: el de la muñeca coral lo sacamos de fotos de la muñeca real; el de pañoleta es de Hilando Ideas; el de lazo rojo es de otra diseñadora; y el de pollera lo diseñamos a partir de una foto. Donde corregimos algo del original, la vuelta lo dice. Si al tejer algo no cuadra, cámbialo en la pestaña Patrón con el lápiz. Cada cambio queda guardado aquí y puedes volver a cualquier versión. Los cambios se guardan en este navegador.</p>
+          <div class="acciones"><button class="btn" id="copiar">Copiar el patrón</button><button class="btn peligro" id="original">Volver al original</button></div>
+          <p class="err" id="copiado" aria-live="polite"></p>
+          <ol class="vers" id="versiones"></ol>
+        </div>
+      </div>
+
+<style>
+.medidas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.medidas div{border-top:3px solid var(--red);padding-top:6px}
+.medidas b{display:block;font-family:Fredoka,sans-serif;font-size:26px;font-weight:600;white-space:nowrap}
+.medidas span{font-size:14px;color:var(--soft)}
+dl.glos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:8px 0 0}
+dl.glos dt{font-weight:800;color:var(--red);white-space:nowrap}dl.glos dd{margin:0}
+.ejemplo{background:var(--tint);border-radius:14px;padding:12px 14px;margin:10px 0}
+.ejemplo code{font-family:inherit;font-weight:800;color:var(--red2)}
+.tarjeta h3{font-size:20px;margin:18px 0 6px}
+.tarjeta h3:first-child{margin-top:0}
+.tarjeta ul{padding-left:20px;margin:6px 0}
+</style>
+      <div role="tabpanel" id="tab-guia" hidden>
+        <div class="tarjeta">
+          <p class="nota" id="fuente"></p>
+          <h3>En qué orden se teje</h3>
+          <ol class="ordenlist" id="orden"></ol>
+          <h3>Cómo leer una vuelta</h3>
+          <div class="ejemplo"><code>V3: (1 pb, 1 aum) x6 (18)</code><br>En la vuelta 3, repite seis veces: un punto bajo y un aumento. Al terminar debes tener 18 puntos.</div>
+          <p>Se teje en espiral, sin cerrar cada vuelta: pon un marcador en el primer punto. En la vista 3D cada franja es una vuelta y cada "V" dibujada es un punto.</p>
+          <h3>Abreviaturas</h3>
+          <dl class="glos">
+            <dt>AM</dt><dd>anillo mágico</dd><dt>cad</dt><dd>cadena</dd><dt>pd</dt><dd>punto deslizado</dd><dt>pb</dt><dd>punto bajo</dd><dt>mpa</dt><dd>medio punto alto</dd><dt>pa</dt><dd>punto alto</dd><dt>pad</dt><dd>punto alto doble</dd><dt>W</dt><dd>3 puntos en el mismo punto</dd><dt>M</dt><dd>3 pb tejidos juntos</dd><dt>aum</dt><dd>aumento: 2 pb en el mismo punto</dd><dt>dism</dt><dd>disminución: 2 puntos tejidos juntos (mejor invisible)</dd><dt>punto piña</dt><dd>4 pa sin terminar en el mismo punto, cerrados juntos</dd><dt>hebra trasera</dt><dd>tejer tomando solo la hebra de atrás del punto</dd><dt>(…) x6</dt><dd>repetir lo del paréntesis 6 veces</dd><dt>(24)</dt><dd>puntos que debes tener al final</dd>
+          </dl>
+          <h3>Materiales</h3>
+          <ul id="materiales"></ul>
+          <h3>Medidas</h3>
+          <p class="nota">Lo que mide la muñeca 3D según el patrón, y al lado lo medido en la muñeca real. Si tejes más apretado o más suelto, todo cambia en proporción.</p>
+          <div class="medidas" id="medidas"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="data/coral.js"></script>
+<script src="data/africana.js"></script>
+<script src="data/lazo.js"></script>
+<script src="data/pollera.js"></script>
+<script src="js/gemelo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
